@@ -1,0 +1,1433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Browser Macro Dashboard</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+    :root {
+      --bg-base: #061321;
+      --bg-secondary: #0b2234;
+      --panel: rgba(8, 27, 44, 0.82);
+      --panel-soft: rgba(15, 42, 65, 0.72);
+      --text: #e7f0f7;
+      --muted: #8ba9c2;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --accent: #4ade80;
+      --accent-2: #22d3ee;
+      --border: rgba(126, 180, 220, 0.24);
+      --card: rgba(4, 19, 33, 0.78);
+      --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Space Grotesk", "Segoe UI", Tahoma, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1300px 700px at -5% -10%, rgba(34, 211, 238, 0.23) 0%, transparent 60%),
+        radial-gradient(1100px 700px at 105% -10%, rgba(56, 189, 248, 0.2) 0%, transparent 58%),
+        linear-gradient(170deg, var(--bg-secondary) 0%, var(--bg-base) 62%);
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.5), transparent 85%);
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 22px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      display: flex;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 38px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.2px;
+      text-wrap: balance;
+      color: #f3fbff;
+      text-shadow: 0 6px 24px rgba(20, 184, 166, 0.18);
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.15px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(26, 61, 88, 0.95) 0%, rgba(12, 35, 56, 0.92) 100%);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      transition: 150ms ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .btn:hover {
+      border-color: rgba(74, 222, 128, 0.9);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(34, 211, 238, 0.2);
+    }
+
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn.warn {
+      border-color: rgba(245, 158, 11, 0.75);
+      background: linear-gradient(180deg, rgba(110, 66, 22, 0.9) 0%, rgba(75, 44, 14, 0.9) 100%);
+    }
+
+    .btn.danger {
+      border-color: rgba(239, 68, 68, 0.78);
+      background: linear-gradient(180deg, rgba(120, 38, 38, 0.9) 0%, rgba(80, 25, 25, 0.9) 100%);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: linear-gradient(160deg, var(--panel) 0%, var(--card) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+      animation: panelIn 360ms ease both;
+    }
+
+    @keyframes panelIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .panel::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 42%);
+      opacity: 0.35;
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #d6f2ff;
+    }
+
+    .meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: #cae3f6;
+      background: rgba(34, 211, 238, 0.08);
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+
+    .report-list {
+      max-height: 380px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
+    }
+
+    .report-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px;
+      background: rgba(255, 255, 255, 0.02);
+      cursor: pointer;
+      transition: 130ms ease;
+    }
+
+    .report-item.active {
+      border-color: var(--accent-2);
+      box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.35);
+      background: rgba(34, 211, 238, 0.08);
+    }
+
+    .report-item:hover {
+      transform: translateY(-1px);
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+
+    .report-item .run { margin: 0 0 4px; font-size: 13px; font-weight: 700; }
+    .report-item .line { margin: 0; font-size: 12px; color: var(--muted); }
+    .status { margin-top: 6px; font-size: 12px; font-weight: 700; }
+    .status.ok { color: var(--ok); }
+    .status.warn { color: var(--warn); }
+    .status.bad { color: var(--bad); }
+
+    .summary-box {
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: rgba(4, 17, 30, 0.72);
+      padding: 10px;
+      white-space: pre-wrap;
+      font-family: "JetBrains Mono", Consolas, Menlo, monospace;
+      font-size: 12px;
+      color: #d3e8f7;
+      min-height: 104px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      background: var(--panel-soft);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .card .k { display: block; color: var(--muted); font-size: 11px; margin-bottom: 6px; }
+    .card .v { display: block; font-weight: 700; font-size: 20px; color: #f3fbff; }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-height: 340px;
+      background: rgba(4, 20, 35, 0.78);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 700px;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: #d3ebfb;
+      background: rgba(20, 52, 79, 0.85);
+      position: sticky;
+      top: 0;
+    }
+
+    .screenshot-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .shot {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .shot img {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .shot .cap {
+      font-size: 11px;
+      color: #d6edfb;
+      padding: 7px;
+      background: rgba(2, 6, 23, 0.8);
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 13px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .run-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .run-status {
+      border: 1px solid var(--border);
+      background: rgba(3, 18, 30, 0.78);
+      border-radius: 12px;
+      padding: 8px;
+      font-size: 12px;
+      white-space: pre-wrap;
+      color: #d3e8f7;
+    }
+
+    .run-log {
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      background: #020617;
+      border-radius: 12px;
+      padding: 8px;
+      font-family: "JetBrains Mono", Consolas, Menlo, monospace;
+      font-size: 12px;
+      color: #b6ebff;
+      white-space: pre-wrap;
+      min-height: 140px;
+      max-height: 280px;
+      overflow: auto;
+    }
+
+    .vision-wrap {
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(2, 15, 27, 0.86);
+      padding: 8px;
+    }
+
+    .vision-title {
+      font-size: 12px;
+      color: #dbf4ff;
+      margin: 0 0 6px;
+      font-weight: 700;
+    }
+
+    .vision-image {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      background: #000;
+      border: 1px solid #1f2937;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .vision-meta {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #ade6ff;
+      white-space: pre-wrap;
+      min-height: 28px;
+    }
+
+    .vision-timeline {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      max-height: 165px;
+      overflow: auto;
+    }
+
+    .vision-thumb {
+      width: 100%;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #1f2937;
+      background: #000;
+      display: block;
+    }
+
+    .scheduler-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .scheduler-status {
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      background: rgba(3, 18, 30, 0.78);
+      font-size: 12px;
+      color: #d1e9f9;
+      white-space: pre-wrap;
+      min-height: 58px;
+    }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .analytics-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      background: rgba(3, 18, 30, 0.78);
+      font-size: 12px;
+      color: #d1e9f9;
+      min-height: 120px;
+    }
+
+    .analytics-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: #b4e7ff;
+      margin-bottom: 6px;
+    }
+
+    .network-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      background: rgba(3, 18, 30, 0.78);
+      font-size: 12px;
+      color: #d1e9f9;
+      white-space: pre-wrap;
+      min-height: 100px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field.full { grid-column: span 2; }
+
+    .field label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: rgba(5, 21, 35, 0.9);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px;
+      font: inherit;
+      font-size: 13px;
+      transition: 120ms ease;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: rgba(74, 222, 128, 0.85);
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.16);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      font-family: "JetBrains Mono", Consolas, Menlo, monospace;
+    }
+
+    .task-list {
+      max-height: 160px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      background: rgba(3, 18, 30, 0.62);
+    }
+
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.2);
+    }
+
+    .task-item:last-child { border-bottom: none; }
+
+    .task-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .task-name { font-size: 12px; font-weight: 700; color: #e2e8f0; }
+    .task-url { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+
+    .msg {
+      font-size: 12px;
+      color: #cbd5e1;
+      min-height: 18px;
+    }
+
+    .msg.err { color: #fca5a5; }
+    .msg.ok { color: #86efac; }
+
+    @media (max-width: 1050px) {
+      .layout { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .screenshot-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: span 1; }
+      .scheduler-grid { grid-template-columns: 1fr; }
+      .analytics-grid { grid-template-columns: 1fr; }
+      .vision-timeline { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .vision-image { height: 190px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1 class="title">Browser Macro Dashboard</h1>
+        <p class="sub">Port 3001 - monitor result, task config, and run control</p>
+      </div>
+      <button class="btn" id="refreshBtn">Refresh</button>
+    </div>
+
+    <div class="layout">
+      <section class="stack">
+        <div class="panel">
+          <h2>Task Macro</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="taskName">Task Name</label>
+              <input id="taskName" type="text" placeholder="Example" />
+            </div>
+            <div class="field">
+              <label for="taskUrl">URL</label>
+              <input id="taskUrl" type="text" placeholder="https://example.com" />
+            </div>
+            <div class="field">
+              <label for="taskMaxButtons">Max Buttons</label>
+              <input id="taskMaxButtons" type="number" min="1" max="300" value="20" />
+            </div>
+            <div class="field">
+              <label for="taskDomain">Allowed Domain (optional)</label>
+              <input id="taskDomain" type="text" placeholder="example.com" />
+            </div>
+          </div>
+          <div class="run-controls" style="margin-top: 8px;">
+            <button class="btn" id="addTaskBtn">Add / Update Task</button>
+          </div>
+          <div id="taskMessage" class="msg"></div>
+          <div id="taskList" class="task-list"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Run Macro</h2>
+          <div class="run-controls">
+            <button class="btn" id="runNowBtn">Run Now</button>
+            <button class="btn warn" id="dryRunBtn">Dry Run</button>
+            <button class="btn danger" id="stopRunBtn">Stop Macro</button>
+            <button class="btn" id="restartRunBtn">Restart From Start</button>
+          </div>
+          <div id="runStatus" class="run-status">Loading run status...</div>
+          <div class="vision-wrap">
+            <p class="vision-title">Live Vision Preview</p>
+            <img id="liveVisionImage" class="vision-image" alt="Live preview" />
+            <div id="liveVisionMeta" class="vision-meta">Preview belum tersedia.</div>
+            <div id="visionTimeline" class="vision-timeline"></div>
+          </div>
+          <div id="runLog" class="run-log">No live logs yet.</div>
+        </div>
+
+        <div class="panel">
+          <h2>Scheduler</h2>
+          <div class="scheduler-grid">
+            <div class="field">
+              <label for="schedulerMode">Mode</label>
+              <select id="schedulerMode">
+                <option value="interval">Interval</option>
+                <option value="cycle">Cycle (run + rest)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="schedulerEnabled">Enabled</label>
+              <input id="schedulerEnabled" type="checkbox" />
+            </div>
+            <div class="field">
+              <label for="schedulerDryRun">Dry Run Scheduler</label>
+              <input id="schedulerDryRun" type="checkbox" />
+            </div>
+            <div class="field">
+              <label for="schedulerInterval">Interval Minutes</label>
+              <input id="schedulerInterval" type="number" min="1" max="1440" value="30" />
+            </div>
+            <div class="field">
+              <label for="schedulerRunDuration">Run Duration Minutes</label>
+              <input id="schedulerRunDuration" type="number" min="1" max="180" value="3" />
+            </div>
+            <div class="field">
+              <label for="schedulerRestMinutes">Rest Minutes</label>
+              <input id="schedulerRestMinutes" type="number" min="0" max="1440" value="7" />
+            </div>
+            <div class="field">
+              <label for="schedulerExtraRestMinutes">Extra Rest Minutes</label>
+              <input id="schedulerExtraRestMinutes" type="number" min="0" max="1440" value="1" />
+            </div>
+            <div class="field">
+              <button class="btn" id="saveSchedulerBtn">Save Scheduler</button>
+            </div>
+          </div>
+          <div id="schedulerStatus" class="scheduler-status">Scheduler status loading...</div>
+        </div>
+
+        <div class="panel">
+          <h2>Fingerprint Rotation</h2>
+          <div class="scheduler-grid">
+            <div class="field">
+              <label for="fingerprintRotationEnabled">Enabled</label>
+              <input id="fingerprintRotationEnabled" type="checkbox" />
+            </div>
+            <div class="field">
+              <button class="btn" id="saveFingerprintBtn">Save Fingerprint Rotation</button>
+            </div>
+          </div>
+          <div id="fingerprintStatus" class="scheduler-status">Fingerprint rotation status loading...</div>
+        </div>
+
+        <div class="panel">
+          <h2>Network Info Realtime</h2>
+          <div id="networkInfoBox" class="network-box">Loading network info...</div>
+        </div>
+
+        <div class="panel">
+          <h2>Latest Summary</h2>
+          <div id="summaryText" class="summary-box">Loading...</div>
+        </div>
+
+        <div class="panel">
+          <h2>Analytics Trend</h2>
+          <div class="analytics-grid">
+            <div id="analyticsSummary" class="analytics-box">Loading analytics...</div>
+            <div id="analyticsTopSites" class="analytics-box">Loading failing sites...</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Daftar Report</h2>
+          <div class="meta" id="metaTags"></div>
+          <div id="reportList" class="report-list"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Detail Run</h2>
+        <div id="overviewCards" class="cards"></div>
+        <div id="detailTableWrap" class="table-wrap"></div>
+        <div id="screenshotsWrap" class="screenshot-grid"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      reports: [],
+      selectedRunId: null,
+      selectedDetail: null,
+      config: null,
+      runState: null,
+      livePreview: null,
+      liveTimeline: [],
+      scheduler: null,
+      fingerprintRotation: null,
+      analytics: null,
+      networkInfo: null
+    };
+
+    function esc(value) {
+      return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function fmtDate(value) {
+      if (!value) return '-';
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return String(value);
+      return d.toLocaleString();
+    }
+
+    function statusClass(item) {
+      if (!item) return 'warn';
+      if (item.buttonsFailed > 0 || item.sitesWithErrors > 0) return 'bad';
+      if (item.dryRun) return 'warn';
+      return 'ok';
+    }
+
+    function statusLabel(item) {
+      if (!item) return 'unknown';
+      if (item.buttonsFailed > 0 || item.sitesWithErrors > 0) return 'ERROR';
+      if (item.dryRun) return 'DRY RUN';
+      return 'OK';
+    }
+
+    async function fetchJson(url, options = {}) {
+      const res = await fetch(url, {
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        ...options
+      });
+
+      const text = await res.text();
+      let data = {};
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        data = {};
+      }
+
+      if (!res.ok) {
+        const msg = data.error ? `${data.error}` : `HTTP ${res.status}: ${url}`;
+        throw new Error(msg);
+      }
+
+      return data;
+    }
+
+    function setMessage(id, message, type = '') {
+      const el = document.getElementById(id);
+      el.className = `msg ${type}`.trim();
+      el.textContent = message || '';
+    }
+
+    function renderMeta() {
+      const total = state.reports.length;
+      const errors = state.reports.filter((r) => r.buttonsFailed > 0 || r.sitesWithErrors > 0).length;
+      const ok = total - errors;
+
+      document.getElementById('metaTags').innerHTML = `
+        <span class="tag">Total report: ${total}</span>
+        <span class="tag">Run OK: ${ok}</span>
+        <span class="tag">Run ERROR: ${errors}</span>
+      `;
+    }
+
+    function renderReportList() {
+      const listEl = document.getElementById('reportList');
+      if (!state.reports.length) {
+        listEl.innerHTML = '<div class="empty">Belum ada report run.</div>';
+        return;
+      }
+
+      listEl.innerHTML = state.reports.map((item) => {
+        const active = item.runId === state.selectedRunId ? 'active' : '';
+        const cls = statusClass(item);
+        return `
+          <div class="report-item ${active}" data-run-id="${esc(item.runId)}">
+            <p class="run">${esc(item.runId)}</p>
+            <p class="line">Start: ${esc(fmtDate(item.startedAt))}</p>
+            <p class="line">Finish: ${esc(fmtDate(item.finishedAt))}</p>
+            <p class="line">Sites: ${item.sitesTotal} | Error Sites: ${item.sitesWithErrors}</p>
+            <p class="line">Buttons: ${item.buttonsTested} | Failed: ${item.buttonsFailed}</p>
+            <p class="status ${cls}">${statusLabel(item)}</p>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.report-item').forEach((el) => {
+        el.addEventListener('click', () => {
+          const runId = el.getAttribute('data-run-id');
+          if (!runId) return;
+          state.selectedRunId = runId;
+          loadDetail(runId);
+          renderReportList();
+        });
+      });
+    }
+
+    function renderOverview(report) {
+      const cardsEl = document.getElementById('overviewCards');
+      if (!report) {
+        cardsEl.innerHTML = '<div class="empty">Pilih report untuk melihat detail.</div>';
+        return;
+      }
+
+      const sites = Array.isArray(report.siteResults) ? report.siteResults : [];
+      const tested = sites.reduce((a, s) => a + (s.testedButtons || 0), 0);
+      const failed = sites.reduce((a, s) => a + (s.failedButtons || 0), 0);
+
+      cardsEl.innerHTML = `
+        <div class="card"><span class="k">Run ID</span><span class="v">${esc(report.runId || '-')}</span></div>
+        <div class="card"><span class="k">Sites</span><span class="v">${sites.length}</span></div>
+        <div class="card"><span class="k">Buttons Tested</span><span class="v">${tested}</span></div>
+        <div class="card"><span class="k">Buttons Failed</span><span class="v">${failed}</span></div>
+      `;
+    }
+
+    function renderDetailsTable(report) {
+      const wrap = document.getElementById('detailTableWrap');
+      if (!report) {
+        wrap.innerHTML = '<div class="empty">Belum ada detail run.</div>';
+        return;
+      }
+
+      const rows = [];
+      const sites = Array.isArray(report.siteResults) ? report.siteResults : [];
+      for (const site of sites) {
+        const buttons = Array.isArray(site.buttonResults) ? site.buttonResults : [];
+        if (!buttons.length) {
+          rows.push(`
+            <tr>
+              <td>${esc(site.siteName || '-')}</td>
+              <td>-</td>
+              <td>-</td>
+              <td>${esc(site.status || '-')}</td>
+              <td>-</td>
+              <td>-</td>
+            </tr>
+          `);
+          continue;
+        }
+
+        for (const item of buttons) {
+          const errorText = Array.isArray(item.errors) && item.errors.length
+            ? item.errors.map((e) => `${e.type}: ${JSON.stringify(e.details || {})}`).join(' | ')
+            : '-';
+
+          rows.push(`
+            <tr>
+              <td>${esc(site.siteName || '-')}</td>
+              <td>${esc(item.index ?? '-')}</td>
+              <td>${esc(item.text || '-')}</td>
+              <td>${esc(item.status || '-')}</td>
+              <td>${esc(item.finalUrl || '-')}</td>
+              <td>${esc(errorText)}</td>
+            </tr>
+          `);
+        }
+      }
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Site</th>
+              <th>Button #</th>
+              <th>Button Text</th>
+              <th>Status</th>
+              <th>Final URL</th>
+              <th>Error</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.join('') || '<tr><td colspan="6">Tidak ada data</td></tr>'}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderScreenshots(screenshots) {
+      const wrap = document.getElementById('screenshotsWrap');
+      if (!screenshots || !screenshots.length) {
+        wrap.innerHTML = '<div class="empty">Tidak ada screenshot error untuk run ini.</div>';
+        return;
+      }
+
+      wrap.innerHTML = screenshots.map((item) => `
+        <div class="shot">
+          <a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
+            <img src="${esc(item.url)}" alt="${esc(item.fileName)}" loading="lazy" />
+          </a>
+          <div class="cap">${esc(item.siteName)} | button #${esc(item.buttonIndex)} | ${esc(item.text || '-')}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderTaskList() {
+      const wrap = document.getElementById('taskList');
+      const sites = state.config && Array.isArray(state.config.sites) ? state.config.sites : [];
+      if (!sites.length) {
+        wrap.innerHTML = '<div class="empty">Belum ada task. Tambahkan task di form atas.</div>';
+        return;
+      }
+
+      wrap.innerHTML = sites.map((site) => `
+        <div class="task-item">
+          <div class="task-main">
+            <span class="task-name">${esc(site.name)} ${site.enabled === false ? '(disabled)' : ''}</span>
+            <span class="task-url">${esc(site.url)}</span>
+          </div>
+          <button class="btn" data-del-task="${esc(site.name)}">Delete</button>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('[data-del-task]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const name = btn.getAttribute('data-del-task');
+          if (!name) return;
+
+          try {
+            await fetchJson(`/api/tasks/${encodeURIComponent(name)}`, { method: 'DELETE' });
+            setMessage('taskMessage', `Task ${name} deleted`, 'ok');
+            await loadConfig();
+          } catch (error) {
+            setMessage('taskMessage', error.message, 'err');
+          }
+        });
+      });
+    }
+
+    function renderRunStatus() {
+      const run = state.runState;
+      const el = document.getElementById('runStatus');
+      const logEl = document.getElementById('runLog');
+      const runBtn = document.getElementById('runNowBtn');
+      const dryBtn = document.getElementById('dryRunBtn');
+      const stopBtn = document.getElementById('stopRunBtn');
+      const restartBtn = document.getElementById('restartRunBtn');
+
+      if (!run) {
+        el.textContent = 'Run status unavailable';
+        logEl.textContent = 'No live logs yet.';
+        runBtn.disabled = false;
+        dryBtn.disabled = false;
+        stopBtn.disabled = true;
+        restartBtn.disabled = false;
+        return;
+      }
+
+      const running = run.status === 'running';
+      const stopping = run.status === 'stopping';
+      const busy = running || stopping;
+      runBtn.disabled = busy;
+      dryBtn.disabled = busy;
+      stopBtn.disabled = !busy;
+      restartBtn.disabled = stopping;
+
+      el.textContent = [
+        `Status: ${run.status}`,
+        `Trigger: ${run.trigger || 'manual'}`,
+        `Dry run: ${run.dryRun}`,
+        `Started: ${fmtDate(run.startedAt)}`,
+        `Finished: ${fmtDate(run.finishedAt)}`,
+        `Exit code: ${run.exitCode ?? '-'}`,
+        `PID: ${run.pid ?? '-'}`,
+        `Report: ${run.reportPath || '-'}`,
+        `Error: ${run.error || '-'}`
+      ].join('\n');
+
+      const stdout = String(run.stdout || '').trim();
+      const stderr = String(run.stderr || '').trim();
+      const chunks = [];
+      if (stdout) {
+        chunks.push(stdout);
+      }
+      if (stderr) {
+        chunks.push(`[STDERR]\n${stderr}`);
+      }
+
+      logEl.textContent = chunks.length > 0 ? chunks.join('\n\n') : 'No live logs yet.';
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function renderLivePreview() {
+      const imgEl = document.getElementById('liveVisionImage');
+      const metaEl = document.getElementById('liveVisionMeta');
+      const live = state.livePreview;
+
+      if (!live || !live.hasImage) {
+        imgEl.removeAttribute('src');
+        metaEl.textContent = live && live.message
+          ? `${live.message}\nUpdated: ${fmtDate(live.updatedAt)}`
+          : 'Preview belum tersedia.';
+        return;
+      }
+
+      imgEl.src = `/live-preview.png?t=${Date.now()}`;
+      metaEl.textContent = [
+        `Status: ${live.status || '-'}`,
+        `Site: ${live.siteName || '-'}`,
+        `Step: ${live.step || '-'}`,
+        `URL: ${live.url || '-'}`,
+        `Updated: ${fmtDate(live.updatedAt)}`
+      ].join('\n');
+    }
+
+    function renderLiveTimeline() {
+      const wrap = document.getElementById('visionTimeline');
+      const timeline = Array.isArray(state.liveTimeline) ? state.liveTimeline : [];
+      if (!timeline.length) {
+        wrap.innerHTML = '<div class="empty" style="grid-column: span 4;">Timeline belum tersedia.</div>';
+        return;
+      }
+
+      wrap.innerHTML = timeline.slice().reverse().map((item) => `
+        <a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" title="${esc(item.step || '-')}\n${esc(item.at || '-')}" style="display:block;">
+          <img class="vision-thumb" src="${esc(item.url)}?t=${Date.now()}" alt="${esc(item.step || 'timeline')}" loading="lazy" />
+        </a>
+      `).join('');
+    }
+
+    function renderScheduler() {
+      const scheduler = state.scheduler;
+      const statusEl = document.getElementById('schedulerStatus');
+      if (!scheduler) {
+        statusEl.textContent = 'Scheduler status unavailable';
+        return;
+      }
+
+      document.getElementById('schedulerEnabled').checked = scheduler.enabled === true;
+      document.getElementById('schedulerDryRun').checked = scheduler.dryRun === true;
+      document.getElementById('schedulerMode').value = scheduler.mode || 'interval';
+      document.getElementById('schedulerInterval').value = String(scheduler.intervalMinutes || 30);
+      document.getElementById('schedulerRunDuration').value = String(scheduler.runDurationMinutes || 3);
+      document.getElementById('schedulerRestMinutes').value = String(scheduler.restMinutes || 7);
+      document.getElementById('schedulerExtraRestMinutes').value = String(scheduler.extraRestMinutes || 1);
+
+      statusEl.textContent = [
+        `Enabled: ${scheduler.enabled}`,
+        `Mode: ${scheduler.mode || 'interval'}`,
+        `Interval: ${scheduler.intervalMinutes} minute(s)`,
+        `Run duration: ${scheduler.runDurationMinutes ?? '-'} minute(s)`,
+        `Rest: ${(scheduler.restMinutes ?? 0) + (scheduler.extraRestMinutes ?? 0)} minute(s)`,
+        `Dry run: ${scheduler.dryRun}`,
+        `Next run: ${fmtDate(scheduler.nextRunAt)}`,
+        `Last run: ${fmtDate(scheduler.lastRunAt)}`,
+        `Last result: ${scheduler.lastResult ? `${scheduler.lastResult.status} (exit=${scheduler.lastResult.exitCode})` : '-'}`
+      ].join('\n');
+    }
+
+    function renderFingerprintRotation() {
+      const rotation = state.fingerprintRotation;
+      const statusEl = document.getElementById('fingerprintStatus');
+      if (!rotation) {
+        statusEl.textContent = 'Fingerprint rotation status unavailable';
+        return;
+      }
+
+      document.getElementById('fingerprintRotationEnabled').checked = rotation.enabled === true;
+      const viewportsCount = Array.isArray(rotation.viewports) ? rotation.viewports.length : 0;
+      const uasCount = Array.isArray(rotation.userAgents) ? rotation.userAgents.length : 0;
+      statusEl.textContent = [
+        `Enabled: ${rotation.enabled === true}`,
+        'Mode: Random per run/cycle (anti-repeat last profile)',
+        `User-Agent pool: ${uasCount}`,
+        `Viewport pool: ${viewportsCount}`
+      ].join('\n');
+    }
+
+    function renderAnalytics() {
+      const analytics = state.analytics;
+      const summaryEl = document.getElementById('analyticsSummary');
+      const topEl = document.getElementById('analyticsTopSites');
+      if (!analytics) {
+        summaryEl.textContent = 'Analytics unavailable';
+        topEl.textContent = 'Analytics unavailable';
+        return;
+      }
+
+      summaryEl.innerHTML = [
+        `<div class="analytics-line"><span>Days</span><strong>${analytics.days}</strong></div>`,
+        `<div class="analytics-line"><span>Total Runs</span><strong>${analytics.totalRuns}</strong></div>`,
+        `<div class="analytics-line"><span>Error Runs</span><strong>${analytics.errorRuns}</strong></div>`,
+        `<div class="analytics-line"><span>Success Rate</span><strong>${(analytics.successRate * 100).toFixed(1)}%</strong></div>`,
+        `<div class="analytics-line"><span>Buttons Tested</span><strong>${analytics.totalButtonsTested}</strong></div>`,
+        `<div class="analytics-line"><span>Buttons Failed</span><strong>${analytics.totalButtonsFailed}</strong></div>`,
+        `<div class="analytics-line"><span>Flapping Sites</span><strong>${Array.isArray(analytics.flappingSites) ? analytics.flappingSites.length : 0}</strong></div>`
+      ].join('');
+
+      const topSites = Array.isArray(analytics.topFailingSites) ? analytics.topFailingSites : [];
+      if (!topSites.length) {
+        topEl.innerHTML = '<div class="analytics-line"><span>No failing sites yet</span><strong>OK</strong></div>';
+      } else {
+        topEl.innerHTML = topSites.map((site) => `
+          <div class="analytics-line">
+            <span title="${esc(site.siteName)}">${esc(site.siteName)}</span>
+            <strong>${site.failCount}/${site.checks}</strong>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderNetworkInfo() {
+      const box = document.getElementById('networkInfoBox');
+      const net = state.networkInfo;
+      if (!net) {
+        box.textContent = 'Network info unavailable';
+        return;
+      }
+
+      const local = Array.isArray(net.localInterfaces) ? net.localInterfaces : [];
+      const localLines = local.length
+        ? local.slice(0, 8).map((x) => `${x.interface} ${x.family} ${x.address} mac=${x.mac}`).join('\n')
+        : 'No external interface detected';
+
+      box.textContent = [
+        `Public IP: ${net.publicIp || '-'} ${net.publicIpError ? `(error: ${net.publicIpError})` : ''}`,
+        `Public IP Updated: ${fmtDate(net.publicIpUpdatedAt)}`,
+        `Random MAC Preview: ${net.randomMacPreview || '-'}`,
+        '',
+        'Local Interfaces:',
+        localLines,
+        '',
+        `Note: ${net.note || '-'}`
+      ].join('\n');
+    }
+
+    async function loadSummary() {
+      try {
+        const summary = await fetchJson('/api/latest-summary');
+        document.getElementById('summaryText').textContent = summary.text || 'Summary belum tersedia.';
+      } catch (error) {
+        document.getElementById('summaryText').textContent = `Gagal memuat summary: ${error.message}`;
+      }
+    }
+
+    async function loadReports() {
+      const data = await fetchJson('/api/reports?limit=50');
+      state.reports = Array.isArray(data.reports) ? data.reports : [];
+
+      if (!state.selectedRunId && state.reports.length) {
+        state.selectedRunId = state.reports[0].runId;
+      }
+
+      renderMeta();
+      renderReportList();
+
+      if (state.selectedRunId) {
+        await loadDetail(state.selectedRunId);
+      } else {
+        renderOverview(null);
+        renderDetailsTable(null);
+        renderScreenshots([]);
+      }
+    }
+
+    async function loadDetail(runId) {
+      try {
+        const data = await fetchJson(`/api/reports/${encodeURIComponent(runId)}`);
+        state.selectedDetail = data;
+        renderOverview(data.report);
+        renderDetailsTable(data.report);
+        renderScreenshots(data.screenshots || []);
+      } catch {
+        renderOverview(null);
+        renderDetailsTable(null);
+        renderScreenshots([]);
+      }
+    }
+
+    async function loadConfig() {
+      try {
+        const data = await fetchJson('/api/config');
+        state.config = data.config;
+        renderTaskList();
+      } catch (error) {
+        setMessage('taskMessage', `Failed to load config: ${error.message}`, 'err');
+      }
+    }
+
+    async function loadRunStatus() {
+      try {
+        const data = await fetchJson('/api/run-status');
+        state.runState = data.runState;
+        renderRunStatus();
+
+        if (state.runState && state.runState.status === 'completed') {
+          await Promise.allSettled([loadSummary(), loadReports(), loadAnalytics()]);
+        }
+      } catch {
+        renderRunStatus();
+      }
+    }
+
+    async function loadLivePreview() {
+      try {
+        const data = await fetchJson('/api/live-preview-state');
+        state.livePreview = data.livePreview || null;
+        renderLivePreview();
+      } catch {
+        state.livePreview = null;
+        renderLivePreview();
+      }
+    }
+
+    async function loadLiveTimeline() {
+      try {
+        const data = await fetchJson('/api/live-preview-timeline?limit=32');
+        state.liveTimeline = Array.isArray(data.timeline) ? data.timeline : [];
+      } catch {
+        state.liveTimeline = [];
+      }
+      renderLiveTimeline();
+    }
+
+    async function loadScheduler() {
+      try {
+        const data = await fetchJson('/api/scheduler');
+        state.scheduler = data.scheduler || null;
+      } catch {
+        state.scheduler = null;
+      }
+      renderScheduler();
+    }
+
+    async function loadFingerprintRotation() {
+      try {
+        const data = await fetchJson('/api/fingerprint-rotation');
+        state.fingerprintRotation = data.fingerprintRotation || null;
+      } catch {
+        state.fingerprintRotation = null;
+      }
+      renderFingerprintRotation();
+    }
+
+    async function saveScheduler() {
+      const payload = {
+        scheduler: {
+          enabled: document.getElementById('schedulerEnabled').checked,
+          dryRun: document.getElementById('schedulerDryRun').checked,
+          mode: document.getElementById('schedulerMode').value || 'interval',
+          intervalMinutes: Number(document.getElementById('schedulerInterval').value || 30),
+          runDurationMinutes: Number(document.getElementById('schedulerRunDuration').value || 3),
+          restMinutes: Number(document.getElementById('schedulerRestMinutes').value || 7),
+          extraRestMinutes: Number(document.getElementById('schedulerExtraRestMinutes').value || 1)
+        }
+      };
+
+      try {
+        await fetchJson('/api/scheduler', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        setMessage('taskMessage', 'Scheduler updated', 'ok');
+        await loadScheduler();
+      } catch (error) {
+        setMessage('taskMessage', error.message, 'err');
+      }
+    }
+
+    async function saveFingerprintRotation() {
+      const payload = {
+        fingerprintRotation: {
+          enabled: document.getElementById('fingerprintRotationEnabled').checked
+        }
+      };
+
+      try {
+        await fetchJson('/api/fingerprint-rotation', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        setMessage('taskMessage', 'Fingerprint rotation updated', 'ok');
+        await loadFingerprintRotation();
+      } catch (error) {
+        setMessage('taskMessage', error.message, 'err');
+      }
+    }
+
+    async function loadAnalytics() {
+      try {
+        const data = await fetchJson('/api/analytics?days=14');
+        state.analytics = data.analytics || null;
+      } catch {
+        state.analytics = null;
+      }
+      renderAnalytics();
+    }
+
+    async function loadNetworkInfo() {
+      try {
+        const data = await fetchJson('/api/network-info');
+        state.networkInfo = data.network || null;
+      } catch {
+        state.networkInfo = null;
+      }
+      renderNetworkInfo();
+    }
+
+    async function handleAddTask() {
+      const name = document.getElementById('taskName').value.trim();
+      const url = document.getElementById('taskUrl').value.trim();
+      const maxButtons = Number(document.getElementById('taskMaxButtons').value || 20);
+      const domain = document.getElementById('taskDomain').value.trim();
+
+      if (!name || !url) {
+        setMessage('taskMessage', 'Task name dan URL wajib diisi', 'err');
+        return;
+      }
+
+      const payload = {
+        task: {
+          name,
+          url,
+          maxButtons,
+          enabled: true,
+          allowedDomainPatterns: domain ? [domain] : []
+        }
+      };
+
+      try {
+        await fetchJson('/api/tasks', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+
+        setMessage('taskMessage', `Task ${name} saved`, 'ok');
+        document.getElementById('taskName').value = '';
+        document.getElementById('taskUrl').value = '';
+        document.getElementById('taskDomain').value = '';
+        document.getElementById('taskMaxButtons').value = '20';
+        await loadConfig();
+      } catch (error) {
+        setMessage('taskMessage', error.message, 'err');
+      }
+    }
+
+    async function triggerRun(dryRun) {
+      try {
+        await fetchJson('/api/run-now', {
+          method: 'POST',
+          body: JSON.stringify({ dryRun })
+        });
+
+        await loadRunStatus();
+        setMessage('taskMessage', dryRun ? 'Dry run started' : 'Macro run started', 'ok');
+      } catch (error) {
+        setMessage('taskMessage', error.message, 'err');
+      }
+    }
+
+    async function triggerStopRun() {
+      try {
+        await fetchJson('/api/stop-run', {
+          method: 'POST',
+          body: JSON.stringify({ force: false })
+        });
+        await loadRunStatus();
+        setMessage('taskMessage', 'Stop requested', 'ok');
+      } catch (error) {
+        setMessage('taskMessage', error.message, 'err');
+      }
+    }
+
+    async function triggerRestartRun() {
+      try {
+        await fetchJson('/api/restart-run', {
+          method: 'POST',
+          body: JSON.stringify({ dryRun: false, forceStop: false })
+        });
+        await loadRunStatus();
+        setMessage('taskMessage', 'Restarted from first task', 'ok');
+      } catch (error) {
+        setMessage('taskMessage', error.message, 'err');
+      }
+    }
+
+    async function refreshAll() {
+      await Promise.allSettled([
+        loadSummary(),
+        loadReports(),
+        loadConfig(),
+        loadRunStatus(),
+        loadLivePreview(),
+        loadLiveTimeline(),
+        loadScheduler(),
+        loadFingerprintRotation(),
+        loadAnalytics(),
+        loadNetworkInfo()
+      ]);
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', refreshAll);
+    document.getElementById('addTaskBtn').addEventListener('click', handleAddTask);
+    document.getElementById('runNowBtn').addEventListener('click', () => triggerRun(false));
+    document.getElementById('dryRunBtn').addEventListener('click', () => triggerRun(true));
+    document.getElementById('stopRunBtn').addEventListener('click', triggerStopRun);
+    document.getElementById('restartRunBtn').addEventListener('click', triggerRestartRun);
+    document.getElementById('saveSchedulerBtn').addEventListener('click', saveScheduler);
+    document.getElementById('saveFingerprintBtn').addEventListener('click', saveFingerprintRotation);
+
+    refreshAll();
+    setInterval(loadRunStatus, 2000);
+    setInterval(loadLivePreview, 2000);
+    setInterval(loadLiveTimeline, 2500);
+    setInterval(loadScheduler, 5000);
+    setInterval(loadFingerprintRotation, 8000);
+    setInterval(loadNetworkInfo, 5000);
+    setInterval(() => {
+      loadReports();
+      loadSummary();
+      loadAnalytics();
+    }, 15000);
+  </script>
+</body>
+</html>

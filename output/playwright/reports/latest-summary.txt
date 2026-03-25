@@ -1,0 +1,11 @@
+Run ID: 20260326-025320
+Started: 2026-03-25T19:53:20.950Z
+Finished: 2026-03-25T19:54:01.931Z
+Dry run: false
+Total sites: 1
+Sites with errors: 1
+Buttons tested: 0
+Buttons failed: 0
+
+Per-site summary:
+- Checking: status=failed_to_run, tested=0, failed=0, skipped=0, autoClosedPages=0

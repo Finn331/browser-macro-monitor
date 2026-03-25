@@ -1,0 +1,22 @@
+services:
+  browser-macro-dashboard:
+    image: carlomuzaqi/browser-macro-monitor:latest
+    pull_policy: always
+    container_name: browser-macro-monitor
+    restart: unless-stopped
+    init: true
+    environment:
+      PORT: "3001"
+      HOST: "0.0.0.0"
+      TZ: "Asia/Jakarta"
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./config:/app/config
+      - ./output:/app/output
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 20s

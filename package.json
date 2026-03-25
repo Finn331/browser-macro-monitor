@@ -1,0 +1,24 @@
+{
+  "name": "browser-macro-monitor",
+  "version": "1.0.0",
+  "description": "Automated browser macro for periodic web checks with button sweep and popup auto-close.",
+  "main": "src/monitor.js",
+  "scripts": {
+    "monitor": "node src/monitor.js",
+    "monitor:dry": "node src/monitor.js --dry-run",
+    "dashboard": "node src/dashboard.js"
+  },
+  "keywords": [
+    "playwright",
+    "monitoring",
+    "browser",
+    "macro"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "pixelmatch": "^7.1.0",
+    "playwright": "^1.58.2",
+    "pngjs": "^7.0.0"
+  }
+}

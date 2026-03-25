@@ -1,0 +1,25 @@
+{
+  "enabled": true,
+  "profileId": "20260326-025320-fp-7861",
+  "rotatedAt": "2026-03-25T19:53:20.959Z",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "locale": "en-US",
+  "timezoneId": "UTC",
+  "colorScheme": "no-preference",
+  "deviceScaleFactor": 1.25,
+  "navigator": {
+    "platform": "Linux x86_64",
+    "hardwareConcurrency": 12,
+    "deviceMemory": 16,
+    "languages": [
+      "id-ID",
+      "id",
+      "en-US",
+      "en"
+    ]
+  }
+}

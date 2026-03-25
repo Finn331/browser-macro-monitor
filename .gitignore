@@ -1,0 +1,3 @@
+node_modules/
+output/playwright/reports/*.json
+output/playwright/screenshots/*.png

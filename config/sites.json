@@ -1,0 +1,144 @@
+{
+  "global": {
+    "headless": true,
+    "navigationTimeoutMs": 20000,
+    "postClickWaitMs": 1500,
+    "maxButtonsPerSite": 60,
+    "safeMode": true,
+    "retrySiteAttempts": 1,
+    "retryButtonAttempts": 1,
+    "flappingWindowSize": 8,
+    "liveVisionTimelineLimit": 80,
+    "blacklistKeywords": [
+      "delete",
+      "remove",
+      "logout",
+      "sign out",
+      "pay",
+      "checkout",
+      "submit order",
+      "unsubscribe",
+      "cancel account"
+    ],
+    "captureConsoleWarning": true,
+    "closeExtraPages": true,
+    "screenshotOnError": true,
+    "userAgent": "BrowserMacroMonitor/1.0",
+    "fingerprintRotation": {
+      "enabled": true,
+      "userAgents": [
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"
+      ],
+      "viewports": [
+        {
+          "width": 1366,
+          "height": 768
+        },
+        {
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "width": 1536,
+          "height": 864
+        },
+        {
+          "width": 1920,
+          "height": 1080
+        }
+      ],
+      "locales": [
+        "id-ID",
+        "en-US",
+        "en-GB"
+      ],
+      "timezones": [
+        "Asia/Jakarta",
+        "Asia/Singapore",
+        "UTC"
+      ],
+      "colorSchemes": [
+        "light",
+        "dark",
+        "no-preference"
+      ],
+      "deviceScaleFactors": [
+        1,
+        1.25,
+        1.5
+      ],
+      "hardwareConcurrency": [
+        4,
+        8,
+        12
+      ],
+      "deviceMemory": [
+        4,
+        8,
+        16
+      ],
+      "platforms": [
+        "Win32",
+        "Linux x86_64",
+        "MacIntel"
+      ],
+      "languageSets": [
+        [
+          "id-ID",
+          "id",
+          "en-US",
+          "en"
+        ],
+        [
+          "en-US",
+          "en"
+        ],
+        [
+          "en-GB",
+          "en"
+        ]
+      ]
+    },
+    "visualRegression": {
+      "enabled": true,
+      "autoCreateBaseline": true,
+      "threshold": 0.1,
+      "maxDiffRatio": 0.02,
+      "failOnDiff": false,
+      "saveDiffImage": true
+    },
+    "scheduler": {
+      "enabled": true,
+      "mode": "cycle",
+      "intervalMinutes": 1,
+      "runDurationMinutes": 3,
+      "restMinutes": 7,
+      "extraRestMinutes": 1,
+      "dryRun": false
+    }
+  },
+  "sites": [
+    {
+      "name": "Checking",
+      "url": "https://toolora.cloud",
+      "enabled": true,
+      "maxButtons": 126,
+      "onlySelectors": [
+        "button",
+        "a",
+        "[role='button']",
+        "input[type='button']",
+        "input[type='submit']"
+      ],
+      "ignoreSelectors": [
+        "[disabled]",
+        "[aria-disabled='true']"
+      ],
+      "allowedDomainPatterns": [
+        "https://toolora.cloud"
+      ]
+    }
+  ]
+}
